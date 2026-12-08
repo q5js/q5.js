@@ -97,7 +97,7 @@ struct Q5 {
 		let w = $.canvas.width,
 			h = $.canvas.height,
 			size = [w, h],
-			format = 'bgra8unorm';
+			format = CANVAS_FORMAT;
 
 		mainView = Q5.device
 			.createTexture({
@@ -2455,6 +2455,8 @@ fn fragMain(f: FragParams) -> @location(0) vec4f {
 
 			let pad = new Uint8Array(buffer.getMappedRange());
 			let data = new Uint8Array(w * h * 4); // unpadded data
+			let idxR = texture.format[0] == 'b' ? 2 : 0;
+			let idxB = texture.format[0] == 'b' ? 0 : 2;
 
 			// Remove padding from each row and swap BGR to RGB
 			for (let y = 0; y < h; y++) {
@@ -2463,9 +2465,9 @@ fn fragMain(f: FragParams) -> @location(0) vec4f {
 				for (let x = 0; x < w; x++) {
 					const pp = p + x * 4; // padded pixel offset
 					const up = u + x * 4; // unpadded pixel offset
-					data[up + 0] = pad[pp + 2]; // R <- B
+					data[up + 0] = pad[pp + idxR]; // R <- B
 					data[up + 1] = pad[pp + 1]; // G <- G
-					data[up + 2] = pad[pp + 0]; // B <- R
+					data[up + 2] = pad[pp + idxB]; // B <- R
 					data[up + 3] = pad[pp + 3]; // A <- A
 				}
 			}
