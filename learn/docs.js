@@ -803,7 +803,10 @@ async function createMiniEditors() {
 		// reduce WebGPU memory usage per Q5 instance
 		// since these pages use a lot of them
 		Q5.MAX_TRANSFORMS = Q5.MAX_RECTS = Q5.MAX_ELLIPSES = 1000;
-		Q5.MAX_IMAGES = Q5.MAX_COLORS = Q5.MAX_SHAPE_VERTS = 100;
+		Q5.MAX_IMAGES = Q5.MAX_COLORS = 100;
+
+		const usesCurve = script.textContent.includes('curve');
+		Q5.MAX_SHAPE_VERTS = usesCurve ? 200 : 100;
 
 		if (script.innerHTML.includes('for ')) {
 			Q5.MAX_RECTS = Q5.MAX_COLORS = 100000;

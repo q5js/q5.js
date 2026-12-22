@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>q5 WebGPU browser tests</title>
+		<style>
+			body {
+				font: 16px system-ui, sans-serif;
+				margin: 2rem;
+			}
+			#results {
+				white-space: pre-wrap;
+				padding: 0.75rem;
+				background: #f0f3f8;
+				border-radius: 0.5rem;
+			}
+			#visual-results {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+				gap: 1rem;
+			}
+			figure {
+				margin: 0;
+			}
+			figure img {
+				display: block;
+				width: min(100%, 512px);
+				height: auto;
+				background: #111;
+				border: 1px solid #999;
+				image-rendering: pixelated;
+			}
+			figcaption {
+				margin-top: 0.5rem;
+				font-weight: 600;
+			}
+			#checks {
+				max-height: 60vh;
+				overflow: auto;
+				padding-left: 2rem;
+			}
+			#checks li {
+				margin: 0.25rem 0;
+			}
+			@media (min-width: 1000px) {
+				#checks {
+					columns: 2;
+					column-gap: 2rem;
+				}
+			}
+		</style>
+		<script src="../q5.js"></script>
+		<script src="../src/q5-webgpu.js?test=1"></script>
+		<script src="./webgpu.browser.js" defer></script>
+	</head>
+	<body>
+		<h1>q5 WebGPU browser tests</h1>
+		<pre id="results">Running...</pre>
+		<h2>Rendered WebGPU frames</h2>
+		<div id="visual-results" aria-live="polite"></div>
+		<h2>Passing checks</h2>
+		<ol id="checks"></ol>
+	</body>
+</html>

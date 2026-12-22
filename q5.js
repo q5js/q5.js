@@ -5469,6 +5469,7 @@ struct Q5 {
 	$._pipelineConfigs = [];
 	$._pipelines = [];
 	$._buffers = [];
+	$._persistentBuffers = [];
 	$._texturesToDestroy = [];
 
 	// local variables used for better performance
@@ -6766,10 +6767,12 @@ fn fragMain(f: FragParams) -> @location(0) vec4f {
 		if (matrixDirty) saveMatrix();
 		let ti = matrixIdx;
 
-		if (doFill) {
+		if (doFill || (doStroke && close)) {
 			sv.push(sv[0], sv[1], sv[2]);
 			shapeVertCount++;
+		}
 
+		if (doFill) {
 			if (shapeVertCount == 5) {
 				// Quads
 				addVert(sv[0], sv[1], sv[2], ti);
@@ -6985,6 +6988,43 @@ fn fragMain(f: FragParams) -> @location(0) vec4f {
 		addVert(x3, y3, ci, ti); // v2
 		drawStack.push(shapesPL, 4);
 	}
+
+	$.line = (x1, y1, x2, y2) => {
+		if (!doStroke) return;
+		if (matrixDirty) saveMatrix();
+
+		let dx = x2 - x1,
+			dy = y2 - y1,
+			sqLen = dx * dx + dy * dy;
+
+		if (sqLen === 0) return;
+
+		let len = Math.sqrt(sqLen),
+			ratio = hsw / len,
+			nx = -dy * ratio, // line thickness
+			ny = dx * ratio,
+			ex = 0,
+			ey = 0;
+
+		if (_strokeCap[0] === 's') {
+			// 'square' PROJECT
+			ex = ny;
+			ey = -nx;
+		}
+
+		addQuad(
+			x1 - ex + nx,
+			y1 - ey + ny,
+			x1 - ex - nx,
+			y1 - ey - ny,
+			x2 + ex - nx,
+			y2 + ey - ny,
+			x2 + ex + nx,
+			y2 + ey + ny,
+			strokeIdx,
+			matrixIdx
+		);
+	};
 
 	$.plane = (x, y, w, h) => {
 		h ??= w;
@@ -7313,43 +7353,6 @@ fn vertexMain(v: VertexParams) -> FragParams {
 
 	$.capsule = (x1, y1, x2, y2, r) => {
 		addCapsule(x1, y1, x2, y2, r, doStroke ? sw : 0, doFill ? fillIdx : 0);
-	};
-
-	$.line = (x1, y1, x2, y2) => {
-		if (!doStroke) return;
-		if (matrixDirty) saveMatrix();
-
-		let dx = x2 - x1,
-			dy = y2 - y1,
-			sqLen = dx * dx + dy * dy;
-
-		if (sqLen === 0) return;
-
-		let len = Math.sqrt(sqLen),
-			ratio = hsw / len,
-			nx = -dy * ratio, // line thickness
-			ny = dx * ratio,
-			ex = 0,
-			ey = 0;
-
-		if (_strokeCap[0] === 's') {
-			// 'square' PROJECT
-			ex = ny;
-			ey = -nx;
-		}
-
-		addQuad(
-			x1 - ex + nx,
-			y1 - ey + ny,
-			x1 - ex - nx,
-			y1 - ey - ny,
-			x2 + ex - nx,
-			y2 + ey - ny,
-			x2 + ex + nx,
-			y2 + ey + ny,
-			strokeIdx,
-			matrixIdx
-		);
 	};
 
 	/* ELLIPSE */
@@ -8521,8 +8524,8 @@ fn fragMain(f : FragParams) -> @location(0) vec4f {
 	};
 
 	$.textSize = (size) => {
-		if (!$._font) $._g.textSize(size);
 		if (size == undefined) return _textSize;
+		if (!$._font) $._g.textSize(size);
 		_textSize = size;
 		if (!leadingSet) {
 			_textLeading = size * leadPercent;
@@ -8863,7 +8866,7 @@ fn fragMain(f : FragParams) -> @location(0) vec4f {
 				layout: _dataBindLayout,
 				entries: [{ binding: 0, resource: { buffer: _dataBuffer } }]
 			});
-			$._buffers.push(_dataBuffer);
+			$._persistentBuffers.push(_dataBuffer);
 		}
 
 		if (!layout) {
@@ -9025,9 +9028,10 @@ fn fragMain(f : FragParams) -> @location(0) vec4f {
 		ellipseIndexBuffer?.destroy();
 
 		for (let b of $._buffers) b.destroy();
+		for (let b of $._persistentBuffers) b.destroy();
 		for (let t of $._texturesToDestroy) t.destroy();
 
-		$._buffers = $._texturesToDestroy = [];
+		$._buffers = $._persistentBuffers = $._texturesToDestroy = [];
 
 		let result = _remove();
 
