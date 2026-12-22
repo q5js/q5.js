@@ -4028,16 +4028,12 @@ declare global {
 	/** ⚡
 	 * Creates a shader that q5's WebGPU renderer can use.
 	 * 
-	 * If `type` is not specified, this function customizes a copy of the [default shapes shader](https://github.com/q5js/q5.js/blob/main/src/shaders/shapes.wgsl), which affects these functions: `plane`, `line`, and `endShape`.
+	 * If `type` is not specified, this function customizes a copy of the [default shapes shader](https://github.com/q5js/q5.js/blob/main/src/shaders/shapes.wgsl), which affects shapes, excluding ellipses and rounded rectangles.
 	 * 
-	 * For more information on the vertex and fragment function
-	 * input parameters, data, and helper functions made available for use
-	 * in your custom shader code, read the
-	 * ["Custom Shaders in q5 WebGPU"](https://github.com/q5js/q5.js/wiki/Custom-Shaders-in-q5-WebGPU)
-	 * wiki page.
+	 * For more information on the vertex and fragment function input parameters, data, and helper functions made available for use in your custom shader code, read the ["Custom WGSL Shaders"](https://github.com/q5js/q5.js/wiki/Custom-WGSL-Shaders) wiki page.
 	 * @param {string} code WGSL shader code excerpt
 	 * @param {string} [type] defaults to "shapes"
-	 * @param {Float32Array} [data] only for use with [fully custom shaders](https://github.com/q5js/q5.js/wiki/Custom-Shaders-in-q5-WebGPU#fully-custom-shaders)
+	 * @param {Float32Array} [data] only for use with [fully custom shaders](https://github.com/q5js/q5.js/wiki/Custom-WGSL-Shaders#fully-custom-shaders)
 	 * @returns {GPUShaderModule} a shader program
 	 * @example
 	 * await Canvas(200);

@@ -4164,13 +4164,9 @@ def createShader(code: str, type: str = ..., data: list[float] | dict = ...) -> 
 	"""⚡
 	Creates a shader that q5's WebGPU renderer can use.
 
-	If type is not specified, this function customizes a copy of the default shapes shader, which affects these functions: plane, line, and endShape.
+	If type is not specified, this function customizes a copy of the default shapes shader, which affects shapes, excluding ellipses and rounded rectangles.
 
-	For more information on the vertex and fragment function
-	input parameters, data, and helper functions made available for use
-	in your custom shader code, read the
-	"Custom Shaders in q5 WebGPU"
-	wiki page.
+	For more information on the vertex and fragment function input parameters, data, and helper functions made available for use in your custom shader code, read the "Custom WGSL Shaders" wiki page.
 
 	:param code: WGSL shader code excerpt
 	:param type: defaults to "shapes"

@@ -7,17 +7,17 @@ usados para crear efectos visuales avanzados en q5!
 
 Crea un shader que el renderizador WebGPU de q5 puede usar.
 
-Si `tipo` no se especifica, esta función personaliza una copia del [shader de formas por defecto](https://github.com/q5js/q5.js/blob/main/src/shaders/shapes.wgsl), lo que afecta a las siguientes funciones: `plano`, `linea`, y `terminarForma`.
+Si `tipo` no se especifica, esta función personaliza una copia del [shader de formas por defecto](https://github.com/q5js/q5.js/blob/main/src/shaders/shapes.wgsl), lo que afecta formas, excluyendo elipses y rectángulos redondeados.
 
 Para más información sobre los parámetros de entrada de las funciones de vértice y fragmento,
 los datos y las funciones auxiliares disponibles para usar
 en tu código de shader personalizado, lee la página wiki
-["Custom Shaders in q5 WebGPU"](https://github.com/q5js/q5.js/wiki/Custom-Shaders-in-q5-WebGPU).
+["Custom Shaders in q5 WebGPU"](https://github.com/q5js/q5.js/wiki/Custom-WGSL-Shaders).
 
 ```
 @param {string} codigo Extracto de código WGSL para el shader
 @param {string} [tipo] por defecto "shapes"
-@param {Float32Array} [datos] solo para usar con [shaders totalmente personalizados](https://github.com/q5js/q5.js/wiki/Custom-Shaders-in-q5-WebGPU#fully-custom-shaders)
+@param {Float32Array} [datos] solo para usar con [shaders totalmente personalizados](https://github.com/q5js/q5.js/wiki/Custom-WGSL-Shaders#fully-custom-shaders)
 @returns {GPUShaderModule} un programa shader
 ```
 

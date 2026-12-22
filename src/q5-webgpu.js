@@ -1519,26 +1519,19 @@ fn fragMain(f: FragParams) -> @location(0) vec4f {
 				}
 			}
 		}
-
-		shapeVertCount = 0;
-		sv = [];
-		curveVertices = [];
 	};
 
 	$.triangle = (x1, y1, x2, y2, x3, y3) => {
 		$.beginShape();
-		$.vertex(x1, y1);
-		$.vertex(x2, y2);
-		$.vertex(x3, y3);
+		sv.push(x1, y1, fillIdx, x2, y2, fillIdx, x3, y3, fillIdx);
+		shapeVertCount = 3;
 		$.endShape(true);
 	};
 
 	$.quad = (x1, y1, x2, y2, x3, y3, x4, y4) => {
 		$.beginShape();
-		$.vertex(x1, y1);
-		$.vertex(x2, y2);
-		$.vertex(x3, y3);
-		$.vertex(x4, y4);
+		sv.push(x1, y1, fillIdx, x2, y2, fillIdx, x3, y3, fillIdx, x4, y4, fillIdx);
+		shapeVertCount = 4;
 		$.endShape(true);
 	};
 
@@ -1863,43 +1856,42 @@ fn vertexMain(v: VertexParams) -> FragParams {
 	$.rectMode = (x) => (_rectMode = x);
 	$._getRectMode = () => _rectMode;
 
-	// Reusable array for rect mode calculations
-	let rectModeCache = [0, 0, 0, 0];
-
-	function applyRectMode(x, y, w, h) {
-		let hw = w / 2,
-			hh = h / 2;
-		if (_rectMode != 'center') {
-			if (_rectMode == 'corner') {
-				x += hw;
-				y += hh * -yDir;
-				hw = Math.abs(hw);
-				hh = Math.abs(hh);
-			} else if (_rectMode == 'radius') {
-				hw = w;
-				hh = h;
-			} else if (_rectMode == 'corners') {
-				hw = Math.abs((w - x) / 2);
-				hh = Math.abs((h - y) / 2);
-				x = (x + w) / 2;
-				y = (y + h) / 2;
-			}
-		}
-		rectModeCache[0] = x;
-		rectModeCache[1] = y;
-		rectModeCache[2] = hw;
-		rectModeCache[3] = hh;
-		return rectModeCache;
-	}
-
 	$.rect = (x, y, w, h = w, tl, tr, br, bl) => {
-		if (matrixDirty) saveMatrix();
-
-		let cornerRadii = calcRectRadii(tl, tr, br, bl);
 		let hw, hh;
-		[x, y, hw, hh] = applyRectMode(x, y, w, h);
+		if (_rectMode == 'corner') {
+			hw = w * 0.5;
+			hh = h * 0.5;
+			x += hw;
+			y -= hh * yDir;
+			if (hw < 0) hw = -hw;
+			if (hh < 0) hh = -hh;
+		} else if (_rectMode == 'radius') {
+			hw = w;
+			hh = h;
+		} else if (_rectMode == 'corners') {
+			hw = (w - x) * 0.5;
+			hh = (h - y) * 0.5;
+			x += hw;
+			y += hh;
+			if (hw < 0) hw = -hw;
+			if (hh < 0) hh = -hh;
+		} else {
+			// center
+			hw = w * 0.5;
+			hh = h * 0.5;
+		}
 
-		addRect(x, y, hw, hh, cornerRadii, doStroke ? sw : 0, doFill ? fillIdx : 0);
+		if (tl !== undefined || (hw <= 12 && hh <= 12)) {
+			if (matrixDirty) saveMatrix();
+			let cornerRadii = calcRectRadii(tl, tr, br, bl);
+			return addRect(x, y, hw, hh, cornerRadii, doStroke ? sw : 0, doFill ? fillIdx : 0);
+		}
+
+		let l = x - hw,
+			r = x + hw,
+			t = y - hh,
+			b = y + hh;
+		return $.quad(l, t, r, t, r, b, l, b);
 	};
 
 	$.square = (x, y, s, tl, tr, br, bl) => $.rect(x, y, s, s, tl, tr, br, bl);

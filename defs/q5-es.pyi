@@ -4121,7 +4121,7 @@ def crearShader(codigo: str, tipo: str = ..., datos: Float32Array | = ...) -> An
 	"""⚡
 	Crea un shader que el renderizador WebGPU de q5 puede usar.
 
-	Si tipo no se especifica, esta función personaliza una copia del shader de formas por defecto, lo que afecta a las siguientes funciones: plano, linea, y terminarForma.
+	Si tipo no se especifica, esta función personaliza una copia del shader de formas por defecto, lo que afecta formas, excluyendo elipses y rectángulos redondeados.
 
 	Para más información sobre los parámetros de entrada de las funciones de vértice y fragmento,
 	los datos y las funciones auxiliares disponibles para usar
